@@ -1,0 +1,8 @@
+# START YOAST BLOCK
+# ---------------------------
+User-agent: *
+Disallow: /cgi-sys/
+
+Sitemap: https://internal-stroy.ru/sitemap_index.xml
+# ---------------------------
+# END YOAST BLOCK
