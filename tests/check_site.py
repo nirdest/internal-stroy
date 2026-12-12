@@ -124,7 +124,9 @@ def main() -> int:
         ERRORS.append("missing index.html")
 
     for dirpath, dirs, files in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in (".git", ".github", "tests")]
+        # docs/ is documentation, not site content: it may legitimately name
+        # WordPress endpoints, the old host or the rollback IP.
+        dirs[:] = [d for d in dirs if d not in (".git", ".github", "tests", "docs")]
         for f in files:
             rel = os.path.relpath(os.path.join(dirpath, f), ROOT).replace(os.sep, "/")
             if f.endswith(PAGE_EXT):
