@@ -92,6 +92,8 @@ def check_html(rel_file: str) -> None:
         ERRORS.append(f"{rel_file}: possible secret material")
     if "217.18.61.36" in text:
         ERRORS.append(f"{rel_file}: stale development host reference")
+    if re.search(r"(?i)Dynamic page generated|WP-Super-Cache|ymCmsRip", text):
+        ERRORS.append(f"{rel_file}: WordPress cache runtime metadata")
     # indexable pages must keep their canonical
     robots = re.search(r'(?is)<meta[^>]+name=["\']robots["\'][^>]+content=["\']([^"\']*)', text)
     noindex = bool(robots and "noindex" in robots.group(1).lower())
