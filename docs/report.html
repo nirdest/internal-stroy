@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>internal-stroy migration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-2: #edf1f4;
+  --ink: #151a1f;
+  --muted: #5b6570;
+  --line: #d6dde4;
+  --accent: #0a6b66;
+  --accent-soft: #d9efec;
+  --good: #1c7a4b;
+  --good-soft: #dff3e8;
+  --warn: #8a5300;
+  --warn-soft: #fff0d6;
+  --bad: #a92c24;
+  --bad-soft: #fde4e2;
+  --code-bg: #edf1f4;
+  --shadow: 0 1px 2px rgba(21, 26, 31, .04), 0 8px 24px rgba(21, 26, 31, .04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1316;
+    --surface: #161b1f;
+    --surface-2: #1c2328;
+    --ink: #e8edf0;
+    --muted: #9aa6b0;
+    --line: #2a333a;
+    --accent: #5fd1c8;
+    --accent-soft: #173b39;
+    --good: #66d19e;
+    --good-soft: #163327;
+    --warn: #f0b35e;
+    --warn-soft: #3a2a13;
+    --bad: #ff8a80;
+    --bad-soft: #3a1d1b;
+    --code-bg: #1b2227;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .18);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1316;
+  --surface: #161b1f;
+  --surface-2: #1c2328;
+  --ink: #e8edf0;
+  --muted: #9aa6b0;
+  --line: #2a333a;
+  --accent: #5fd1c8;
+  --accent-soft: #173b39;
+  --good: #66d19e;
+  --good-soft: #163327;
+  --warn: #f0b35e;
+  --warn-soft: #3a2a13;
+  --bad: #ff8a80;
+  --bad-soft: #3a1d1b;
+  --code-bg: #1b2227;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .18);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 3rem;
+}
+a { color: var(--accent); text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+.wrap { max-width: 1020px; margin: 0 auto; }
+.topbar {
+  display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between;
+  padding-block: 1.1rem .9rem; border-bottom: 1px solid var(--line);
+  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
+.topbar .brand { color: var(--ink); font-weight: 600; letter-spacing: .04em; text-transform: none; font-size: .8rem; }
+.topbar .status { display: inline-flex; align-items: center; gap: .45rem; color: var(--good); }
+.dot { width: .55rem; height: .55rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px var(--good-soft); }
+header.hero { padding-block: 2.4rem 1.6rem; border-bottom: 1px solid var(--line); }
+.eyebrow { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 .7rem; }
+h1 { font-size: clamp(1.8rem, 4.6vw, 3rem); line-height: 1.08; letter-spacing: -.025em; margin: 0 0 .8rem; text-wrap: balance; font-weight: 600; }
+.hero p { max-width: 62ch; margin: 0; color: var(--muted); font-size: 1.05rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.2rem; }
+.chip { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: .28rem .7rem; font-size: .78rem; }
+.chip.good { color: var(--good); border-color: var(--good); background: var(--good-soft); }
+.chip.warn { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+main { padding-top: 1.8rem; }
+section { padding-block: 1.5rem 1.9rem; border-bottom: 1px solid var(--line); }
+section:last-of-type { border-bottom: 0; }
+.section-head { display: flex; align-items: baseline; gap: .85rem; margin-bottom: 1rem; }
+.section-head .num { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem; color: var(--accent); font-weight: 600; }
+h2 { font-size: clamp(1.2rem, 2.5vw, 1.5rem); line-height: 1.25; margin: 0; letter-spacing: -.015em; font-weight: 600; text-wrap: balance; }
+h3 { font-size: 1rem; margin: 1.3rem 0 .45rem; letter-spacing: -.005em; }
+p { margin: .6rem 0; }
+.lede { color: var(--muted); max-width: 70ch; }
+.table-wrap { overflow-x: auto; margin: .9rem 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 560px; }
+caption { caption-side: top; text-align: left; padding: .8rem .9rem .2rem; font-size: .78rem; color: var(--muted); }
+th, td { padding: .62rem .85rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+thead th { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--surface-2); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num, th.num { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tag { display: inline-block; border-radius: 999px; padding: .1rem .5rem; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .7rem; letter-spacing: .03em; white-space: nowrap; }
+.tag.good { color: var(--good); background: var(--good-soft); }
+.tag.warn { color: var(--warn); background: var(--warn-soft); }
+.tag.bad { color: var(--bad); background: var(--bad-soft); }
+.callout { border-left: 3px solid var(--warn); background: var(--warn-soft); color: var(--ink); padding: .85rem 1rem; border-radius: 0 6px 6px 0; margin: 1rem 0; }
+.callout strong { color: var(--warn); }
+.callout.info { border-left-color: var(--accent); background: var(--accent-soft); }
+.callout.info strong { color: var(--accent); }
+.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; margin: 1rem 0 .2rem; }
+.linkcard { display: block; text-decoration: none; color: inherit; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: .8rem .9rem; box-shadow: var(--shadow); }
+.linkcard span { display: block; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.linkcard strong { color: var(--accent); font-weight: 600; font-size: .92rem; word-break: break-word; }
+.linkcard:hover { border-color: var(--accent); }
+ul.tight { margin: .5rem 0 .2rem; padding-left: 1.2rem; }
+ul.tight li { margin: .35rem 0; }
+ul.tight li::marker { color: var(--accent); }
+.mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .82em; word-break: break-word; }
+code, pre { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .84em; }
+code { background: var(--code-bg); border: 1px solid var(--line); border-radius: 4px; padding: .06em .34em; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: .85rem 1rem; overflow-x: auto; line-height: 1.5; margin: .8rem 0; }
+pre code { background: none; border: 0; padding: 0; font-size: 1em; }
+.kv { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: .35rem 1rem; margin: .8rem 0; font-size: .92rem; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+footer { padding-top: 1.5rem; color: var(--muted); font-size: .82rem; }
+footer .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .76rem; word-break: break-all; }
+.small { font-size: .82rem; color: var(--muted); }
+hr.sep { border: 0; border-top: 1px solid var(--line); margin: 1.2rem 0; }
+@media (max-width: 620px) {
+  table { min-width: 520px; }
+  .kv { grid-template-columns: 1fr; gap: .1rem; }
+  .kv dd { margin-bottom: .55rem; }
+  header.hero { padding-block: 1.8rem 1.3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <div class="topbar">
+    <span class="brand">internal-stroy.ru · migration receipt</span>
+    <span class="status"><span class="dot"></span> GitHub Pages deployed</span>
+    <span>13 декабря 2026</span>
+  </div>
+
+  <header class="hero">
+    <p class="eyebrow">WordPress → static HTML · GitHub Pages</p>
+    <h1>Сайт перенесён. Домен ещё не переключён.</h1>
+    <p>114 публичных страниц, 99 медиафайлов и все оригинальные URL теперь работают как статический сайт. WordPress в рантайме не нужен, хостинг стоит $0. DNS и старый хостинг намеренно не тронуты.</p>
+    <div class="chips">
+      <span class="chip good">114 / 114 страниц</span>
+      <span class="chip good">0 битых ссылок</span>
+      <span class="chip good">0 зависимостей от WordPress</span>
+      <span class="chip good">SEO 100</span>
+      <span class="chip warn">DNS не переключён</span>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-head"><span class="num">00</span><h2>Куда смотреть</h2></div>
+      <div class="links">
+        <a class="linkcard" href="https://nirdest.github.io/internal-stroy/" target="_blank" rel="noopener"><span>Тестовый сайт</span><strong>nirdest.github.io/internal-stroy</strong></a>
+        <a class="linkcard" href="https://github.com/nirdest/internal-stroy" target="_blank" rel="noopener"><span>Репозиторий</span><strong>github.com/nirdest/internal-stroy</strong></a>
+        <a class="linkcard" href="https://github.com/nirdest/internal-stroy/blob/main/docs/DNS-CUTOVER.md" target="_blank" rel="noopener"><span>DNS и rollback</span><strong>docs/DNS-CUTOVER.md</strong></a>
+        <a class="linkcard" href="https://github.com/nirdest/internal-stroy/blob/main/docs/RESTORE-WORDPRESS.md" target="_blank" rel="noopener"><span>Восстановление WordPress</span><strong>docs/RESTORE-WORDPRESS.md</strong></a>
+      </div>
+      <p class="small">Резервная копия: <code>internal-stroy-backup-2026-12-13.tar.gz</code> (208 МБ, SHA-256 <code>ddcd56a8…415e</code>). Внутри — WXR, все медиа, скриншоты, audit.json, visual_diff.json, Lighthouse JSON и restore_verification.txt.</p>
+    </section>
+
+    <section>
+      <div class="section-head"><span class="num">01</span><h2>Что было перенесено</h2></div>
+      <p class="lede">Инвентаризация собрана из Yoast-карты сайта, WordPress REST API и обхода всех архивов. Восстановление проверено импортом WXR в чистый WordPress.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Объект</th><th class="num">Количество</th><th>Результат</th></tr></thead>
+          <tbody>
+            <tr><td>Записи</td><td class="num">36</td><td><span class="tag good">перенесены</span></td></tr>
+            <tr><td>Страницы</td><td class="num">1</td><td><span class="tag good">перенесена</span></td></tr>
+            <tr><td>Рубрики</td><td class="num">12</td><td><span class="tag good">перенесены</span></td></tr>
+            <tr><td>Метки</td><td class="num">26</td><td><span class="tag good">перенесены</span></td></tr>
+            <tr><td>Медиафайлы</td><td class="num">99</td><td><span class="tag good">скачаны</span></td></tr>
+            <tr><td>Комментарии</td><td class="num">0</td><td><span class="tag good">не было</span></td></tr>
+            <tr><td>Публичные страницы, включая пагинацию и архивы дат</td><td class="num">114</td><td><span class="tag good">114 / 114</span></td></tr>
+            <tr><td>URL в sitemap</td><td class="num">77</td><td><span class="tag good">77 / 77</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><span class="num">02</span><h2>Проверки</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Проверка</th><th>Результат</th></tr></thead>
+          <tbody>
+            <tr><td>HTTP-статусы старых и новых страниц</td><td><span class="tag good">114 / 114 совпадают</span></td></tr>
+            <tr><td>Внутренние ссылки</td><td><span class="tag good">14 649 проверено · 0 битых</span></td></tr>
+            <tr><td>CSS, изображения, srcset</td><td><span class="tag good">0 отсутствующих</span></td></tr>
+            <tr><td>Абсолютные ссылки на старый домен в href/src</td><td><span class="tag good">0</span></td></tr>
+            <tr><td>Эндпоинты WordPress</td><td><span class="tag good">0</span></td></tr>
+            <tr><td>Секреты, ключи, nonce</td><td><span class="tag good">0</span></td></tr>
+            <tr><td>SEO-метаданные: title, description, canonical, OG, Twitter, JSON-LD</td><td><span class="tag good">0 расхождений на 114 страницах</span></td></tr>
+            <tr><td>Опубликованный сайт под base path <code>/internal-stroy/</code></td><td><span class="tag good">30 загрузок · 0 ошибок</span></td></tr>
+            <tr><td>Поиск, мобильное меню, 404</td><td><span class="tag good">работают</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout info"><strong>Что это значит.</strong> Статический сайт не обращается к <code>internal-stroy.ru</code>. Все ссылки относительные, поэтому дерево одинаково работает и на <code>/internal-stroy/</code>, и в корне домена.</div>
+    </section>
+
+    <section>
+      <div class="section-head"><span class="num">03</span><h2>Визуальное сравнение</h2></div>
+      <p class="lede">30 сравнений: 10 URL × desktop 1440×900, tablet 768×1024, mobile 390×844. Скриншоты и diff-изображения лежат в резервной копии.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Класс страниц</th><th class="num">Расхождение пикселей</th><th>Комментарий</th></tr></thead>
+          <tbody>
+            <tr><td>Главная, рубрики, метки, автор, пагинация, архив даты, welcome-page</td><td class="num">0,016–0,062%</td><td>Совпадение (сглаживание шрифтов)</td></tr>
+            <tr><td>404</td><td class="num">0,068–0,248%</td><td>Совпадение</td></tr>
+            <tr><td>Отдельные записи</td><td class="num">0,982–2,212%</td><td>Только удалённая форма комментариев и подпись в футере</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>На записях WordPress показывал открытую форму комментария при нуле комментариев. В статической версии на её месте стоит «Комментарии к этой записи отключены». Это единственное заметное визуальное отличие; высота записи уменьшается на ≈790–815 px на desktop и ≈870–900 px на mobile. Одно изображение показало субпиксельную разницу выбора responsive-варианта (≈1,7/255), не сдвиг макета.</p>
+    </section>
+
+    <section>
+      <div class="section-head"><span class="num">04</span><h2>Производительность</h2></div>
+      <p class="lede">Lighthouse на опубликованном GitHub Pages (реальное сжатие и CDN) против старого WordPress. Mobile — стандартный профиль, desktop — preset.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Страница</th><th class="num">Perf</th><th class="num">A11y</th><th class="num">BP</th><th class="num">SEO</th><th class="num">LCP</th><th class="num">CLS</th><th class="num">TBT</th></tr></thead>
+          <tbody>
+            <tr><td>Новая главная, mobile</td><td class="num"><span class="tag good">98</span></td><td class="num">93</td><td class="num">75</td><td class="num">100</td><td class="num">1,9 с</td><td class="num">0,047</td><td class="num">100 мс</td></tr>
+            <tr><td>Старая главная, mobile</td><td class="num">86</td><td class="num">96</td><td class="num">75</td><td class="num">100</td><td class="num">3,7 с</td><td class="num">0,047</td><td class="num">70 мс</td></tr>
+            <tr><td>Новая запись, mobile</td><td class="num">81</td><td class="num">87</td><td class="num">75</td><td class="num">100</td><td class="num">4,8 с</td><td class="num">0,047</td><td class="num">110 мс</td></tr>
+            <tr><td>Старая запись, mobile</td><td class="num">82</td><td class="num">91</td><td class="num">75</td><td class="num">100</td><td class="num">4,0 с</td><td class="num">0,046</td><td class="num">60 мс</td></tr>
+            <tr><td>Новая главная, desktop</td><td class="num"><span class="tag good">100</span></td><td class="num">93</td><td class="num">74</td><td class="num">100</td><td class="num">0,6 с</td><td class="num">0,002</td><td class="num">0 мс</td></tr>
+            <tr><td>Старая главная, desktop</td><td class="num">86</td><td class="num">96</td><td class="num">74</td><td class="num">100</td><td class="num">1,9 с</td><td class="num">0,002</td><td class="num">0 мс</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small">Главная: performance 86 → 98 на mobile и 86 → 100 на desktop. Запись осталась в пределах 1 балла от старой версии: её LCP определяется тяжёлыми изображениями статьи, унаследованными из WordPress. Проблемы accessibility (контраст, подписи ссылок, порядок заголовков, сторонние cookies) присутствуют и на старом сайте.</p>
+    </section>
+
+    <section>
+      <div class="section-head"><span class="num">05</span><h2>Отличия и ограничения</h2></div>
+      <ul class="tight">
+        <li><strong>Комментарии.</strong> Форма удалена, показана заметка. Комментариев было 0.</li>
+        <li><strong>Футер.</strong> «Работает на WordPress и Bam» заменено на «Статическая версия · Дизайн: Bam».</li>
+        <li><strong>Поиск.</strong> Серверный <code>?s=</code> заменён клиентским <code>/search/?s=</code>; старые ссылки перенаправляются скриптом.</li>
+        <li><strong>RSS.</strong> <code>/feed</code> и <code>/feed/</code> — HTML-редиректы на <code>/feed/index.xml</code>: GitHub Pages не отдаёт XML с extensionless URL.</li>
+        <li><strong>Trailing slash.</strong> <code>/category/foo/</code> и <code>/page/2/</code> отдают 200 с canonical на URL без слэша вместо WordPress 301. <code>/post.htm/</code> — 404: файл и каталог с одним именем невозможны.</li>
+        <li><strong>Attachment URL.</strong> 18 верхнеуровневых страниц вложений получили noindex-редирект на файл; 81 вложенная (<code>/post.htm/slug</code>) технически невозможна на GitHub Pages. Они были 301, не linked и не в sitemap.</li>
+        <li><strong>Полный бэкап сервера.</strong> Не было доступа к wp-admin/SSH/БД, поэтому нет дампа базы, wp-config и исходников плагинов. Публичный контент, WXR и все медиа сохранены; настройки, пользователи и виджеты восстанавливаются вручную.</li>
+        <li><strong>Аналитика.</strong> Старая страница падала с <code>window.wpym is undefined</code>; статическая версия это исправляет. В тестовой сети <code>mdd.yandex.net</code> отдаёт самоподписанную цепочку — это внешний запрос, не ресурс сайта.</li>
+        <li><strong>DNS.</strong> Не переключён. Старый хостинг и MX/TXT/NS не тронуты; rollback — только DNS.</li>
+      </ul>
+    </section>
+
+    <section>
+      <div class="section-head"><span class="num">06</span><h2>Восстановление WordPress проверено</h2></div>
+      <p class="lede">WXR 1.2 импортирован в чистый WordPress 6.7 / PHP 8.2 с локальной папкой медиа — без скачивания файлов из сети.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Параметр</th><th>Результат</th></tr></thead>
+          <tbody>
+            <tr><td>Записи / страницы</td><td><span class="tag good">36 / 1</span></td></tr>
+            <tr><td>Вложения / файлы в uploads</td><td><span class="tag good">99 / 99</span></td></tr>
+            <tr><td>Метки</td><td><span class="tag good">26</span></td></tr>
+            <tr><td>Рубрики</td><td><span class="tag good">12 импортированы</span> + служебная Uncategorized</td></tr>
+            <tr><td>Скачиваний при импорте</td><td><span class="tag good">0</span></td></tr>
+            <tr><td>Постоянные ссылки</td><td><code>/%postname%.htm</code>, category, tag</td></tr>
+            <tr><td>HTTP <code>/anglish.htm</code>, <code>/welcome-page</code>, кириллическая запись</td><td><span class="tag good">200 / 200 / 200</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre><code>wp plugin install wordpress-importer --activate
+wp import internal-stroy.wordpress.xml --authors=create \
+  --skip=image_resize --rewrite_urls \
+  --source-dir=restore-media-flat</code></pre>
+      <p class="small">Две оригинальные «.png» URL на старом сервере фактически отдавали WebP. Для восстановления в <code>restore-media-flat/</code> лежат настоящие PNG-конверсии; статический сайт сохраняет исходные байты для точного размера — браузеры декодируют по содержимому.</p>
+    </section>
+
+    <section>
+      <div class="section-head"><span class="num">07</span><h2>DNS: что делать при переключении</h2></div>
+      <div class="callout"><strong>Не меняйте NS, MX и TXT.</strong> Почта и подтверждения домена зависят от них. Меняются только A/AAAA для <code>@</code> и запись <code>www</code>.</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Имя</th><th>Тип</th><th>Значение</th></tr></thead>
+          <tbody>
+            <tr><td><code>@</code></td><td>A</td><td class="mono">185.199.108.153 · 185.199.109.153 · 185.199.110.153 · 185.199.111.153</td></tr>
+            <tr><td><code>@</code></td><td>AAAA</td><td class="mono">2606:50c0:8000::153 · 2606:50c0:8001::153 · 2606:50c0:8002::153 · 2606:50c0:8003::153</td></tr>
+            <tr><td><code>www</code></td><td>CNAME</td><td class="mono">nirdest.github.io.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Порядок: снизить TTL до 300 → добавить домен в GitHub Pages (и TXT-подтверждение, если GitHub его покажет) → заменить записи в Timeweb → дождаться DNS-check → включить Enforce HTTPS. Файл <code>CNAME</code> не добавлен специально: иначе тестовый github.io начнёт редиректить на ещё не переключённый домен.</p>
+      <p class="small">Rollback: вернуть <code>@</code> и <code>www</code> на <code>217.18.61.36</code>, подождать TTL. Старый WordPress остаётся доступным всё это время. Полная инструкция и проверки — в <a href="https://github.com/nirdest/internal-stroy/blob/main/docs/DNS-CUTOVER.md" target="_blank" rel="noopener">docs/DNS-CUTOVER.md</a>.</p>
+    </section>
+
+    <section>
+      <div class="section-head"><span class="num">08</span><h2>Стоимость и следующий шаг</h2></div>
+      <dl class="kv">
+        <dt>GitHub Pages + HTTPS</dt><dd><strong>$0 / месяц</strong></dd>
+        <dt>Объём сайта</dt><dd>≈50,5 МиБ (лимит Pages — 1 ГБ)</dd>
+        <dt>Сборка и деплой</dt><dd>GitHub Actions <code>pages-build-deployment</code> — успешно; CI <code>Static site checks</code> — успешно</dd>
+        <dt>Следующий шаг</dt><dd>Проверить тестовый сайт, затем выполнить DNS-cutover по инструкции</dd>
+        <dt>Старый хостинг</dt><dd>Не отключать 2–4 недели после переключения</dd>
+      </dl>
+      <p class="small">Отчёт основан на данных от 13.12.2026. Все артефакты проверки — <code>audit.json</code>, <code>visual_diff.json</code>, Lighthouse JSON, diff-скриншоты и <code>restore_verification.txt</code> — находятся в <code>~/Documents/internal-stroy-backup/reports/</code>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <hr class="sep">
+    <p><strong>internal-stroy.ru</strong> · WordPress → static GitHub Pages · отчёт сформирован 13.12.2026.</p>
+    <p class="mono">backup: internal-stroy-backup-2026-12-13.tar.gz · sha256 ddcd56a820b7822316d60fba532fb8a971f17784e4c05df26d74eccad83f415e</p>
+  </footer>
+</div>
+
+</body>
+</html>
